@@ -1,0 +1,26 @@
+name: Build patched gnome archive
+
+on:
+  push:
+    paths:
+      - "decompiled gnome model.zip"
+      - "patch_gnome_skeleton.py"
+      - ".github/workflows/build-gnome.yml"
+  workflow_dispatch:
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Patch skeleton hierarchy
+        run: python patch_gnome_skeleton.py "decompiled gnome model.zip"
+      - name: Upload patched ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: gnome-rootfixed
+          path: "*_rootfixed.zip"
+          if-no-files-found: error

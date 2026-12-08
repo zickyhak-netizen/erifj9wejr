@@ -69,6 +69,7 @@ def main():
     output = source.with_name(source.stem + "_rootfixed" + source.suffix)
 
     changed = []
+    checked = 0
     with zipfile.ZipFile(source, "r") as zin, zipfile.ZipFile(output, "w") as zout:
         for info in zin.infolist():
             payload = zin.read(info.filename)
@@ -76,12 +77,15 @@ def main():
                 payload, did_change = patch_smd(payload)
                 if did_change:
                     changed.append(info.filename)
+                text = payload.decode("utf-8-sig", errors="replace")
+                if "\\nnodes\\n" in text or text.lstrip().startswith("nodes"):
+                    checked += 1
             zout.writestr(info, payload)
 
     if not changed:
         output.unlink(missing_ok=True)
         raise SystemExit("No SMD files needed changes; archive left unchanged.")
-    print(f"Made ValveBiped.Bip01 the sole root in {len(changed)} SMD file(s):")
+    print(f"Made ValveBiped.Bip01 the sole root in {len(changed)} SMD file(s). Audited {checked} SMD file(s).")
     for name in changed:
         print("  " + name)
     print(f"\nCreated: {output}")

@@ -23,11 +23,11 @@ jobs:
         with:
           name: gnome-skeleton-report
           path: gnome_skeleton_report.txt
-      - name: Patch skeleton hierarchy
+      - name: Repair ValveBiped hierarchy in original archive
         run: python patch_gnome_skeleton.py "decompiled gnome model.zip"
-      - name: Upload patched ZIP
+      - name: Upload repaired model archive
         uses: actions/upload-artifact@v4
         with:
-          name: gnome-rootfixed
-          path: "*_rootfixed.zip"
+          name: gnome-valvebiped-model
+          path: "decompiled gnome model.zip"
           if-no-files-found: error

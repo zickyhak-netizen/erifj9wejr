@@ -16,6 +16,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Inspect original skeleton hierarchy
+        run: python inspect_gnome_skeleton.py "decompiled gnome model.zip" > gnome_skeleton_report.txt
+      - name: Upload skeleton report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gnome-skeleton-report
+          path: gnome_skeleton_report.txt
       - name: Patch skeleton hierarchy
         run: python patch_gnome_skeleton.py "decompiled gnome model.zip"
       - name: Upload patched ZIP

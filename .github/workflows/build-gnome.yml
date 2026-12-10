@@ -8,6 +8,9 @@ on:
       - ".github/workflows/build-gnome.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   patch:
     runs-on: ubuntu-latest
@@ -25,6 +28,13 @@ jobs:
           path: gnome_skeleton_report.txt
       - name: Repair ValveBiped hierarchy in original archive
         run: python patch_gnome_skeleton.py "decompiled gnome model.zip"
+      - name: Commit repaired model back to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "decompiled gnome model.zip"
+          git commit -m "Repair gnome ValveBiped skeleton" || echo "No archive changes to commit"
+          git push
       - name: Upload repaired model archive
         uses: actions/upload-artifact@v4
         with:
